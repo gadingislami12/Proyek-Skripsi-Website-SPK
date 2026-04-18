@@ -1,0 +1,38 @@
+<?php
+require 'config.php';
+
+header('Content-Type: application/json');
+
+// Validasi ID
+if (!isset($_GET['id_penduduk']) || !is_numeric($_GET['id_penduduk'])) {
+    echo json_encode(["error" => "Invalid request"]);
+    exit;
+}
+
+$id = intval($_GET['id_penduduk']);
+$data = [];
+
+/* ------------------------------------------------
+   SAFE QUERY — PREPARED STATEMENT
+-------------------------------------------------*/
+$stmt = $mysqli->prepare("
+    SELECT id_kriteria, nilai 
+    FROM nilai_penduduk 
+    WHERE id_penduduk = ?
+");
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$res = $stmt->get_result();
+
+while ($row = $res->fetch_assoc()) {
+    $data[$row['id_kriteria']] = $row['nilai'];
+}
+
+/* ------------------------------------------------
+   JSON RESPONSE 
+-------------------------------------------------*/
+echo json_encode([
+    "penduduk_id" => $id,
+    "nilai"       => $data,
+    "status"      => "success"
+], JSON_PRETTY_PRINT);
